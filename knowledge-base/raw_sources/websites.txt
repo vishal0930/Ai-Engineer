@@ -1,0 +1,5 @@
+https://fastapi.tiangolo.com/
+https://docs.python.org/3/
+https://docs.pydantic.dev/latest/
+https://requests.readthedocs.io/en/latest/
+https://beautiful-soup-4.readthedocs.io/en/latest/

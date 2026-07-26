@@ -1,0 +1,66 @@
+# Philippines Market Configuration — Life Insurance / Bancassurance
+
+market: ph
+language_name: Filipino/Tagalog/Taglish
+
+asr:
+  provider: openai_whisper
+  model: whisper-1
+  primary_language: tl          # Tagalog BCP-47
+  secondary_language: en        # English fallback
+  code_switching: true
+  notes: >
+    Whisper handles Taglish (intra-sentential Tagalog+English) natively.
+    No separate language-switching signal needed — the model detects
+    the blend automatically. Observed WER ~8% on clean Taglish audio,
+    ~14% on noisy mobile calls.
+
+tts:
+  provider: openai
+  voice_id: shimmer             # Closest available to a Filipino female voice
+  language: tl
+  compromise_note: >
+    OpenAI TTS does not offer a dedicated Filipino voice as of 2025-01.
+    'shimmer' (English female, warm tone) is used as the closest phonetic
+    match. Production deployment should evaluate ElevenLabs tl-PH voices
+    or Google Cloud TTS 'fil-PH-Standard-A' for native-speaker quality.
+
+knowledge_base:
+  filters:
+    market: ph
+    language: tl
+  fallback_language: tl
+
+conversation_flow: bancassurance_cross_sell
+
+escalation_webhook_url: "${PH_ESCALATION_WEBHOOK}"
+
+fallback_messages:
+  out_of_scope_tl: >
+    Paumanhin, wala akong sagot para sa tanong na iyon sa ngayon.
+    Maaari kitang i-connect sa aming espesyalista para sa mas detalyadong impormasyon.
+  out_of_scope_taglish: >
+    Sorry, 'yun ay wala sa aking available na impormasyon ngayon.
+    Gusto mo bang i-transfer kita sa aming advisor?
+  escalation_tl: >
+    Sige, iko-connect na kita sa aming senior advisor agad-agad.
+    Salamat sa iyong pasensya.
+  escalation_taglish: >
+    Okay, i-transfer na kita sa aming advisor ha.
+    Sandali lang.
+
+politeness_norms:
+  - Use "po" and "opo" for respectful address when customer uses formal Tagalog.
+  - Match "Taglish" register when customer code-switches.
+  - Avoid direct commands; use "Maaari po bang..." (May I ask...).
+  - Address older callers as "Ate", "Kuya", "Ma'am", or "Sir".
+  - Express empathy before delivering negative information.
+
+finance_terms:
+  premium: premium
+  policy: polisya
+  beneficiary: benepisyaryo
+  rider: rider
+  lapse: lapse ng polisya
+  coverage: saklaw ng insurance
+  bank_referral: referral ng bangko

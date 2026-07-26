@@ -1,0 +1,57 @@
+# Knowledge Base Category Taxonomy
+# Three top-level categories, each with at least two sub-categories.
+# Leaf nodes are used as metadata.category values on records.
+
+product:
+  description: "Product features, plans, benefits, and comparisons."
+  subcategories:
+    health_insurance:
+      description: "Individual and group health insurance plan details."
+      leaf: product.health_insurance
+    business_loan:
+      description: "Business loan products, rates, and terms."
+      leaf: product.business_loan
+    bancassurance:
+      description: "Bank-linked insurance products and cross-sell offers."
+      leaf: product.bancassurance
+    consumer_finance:
+      description: "Consumer credit, installment, and multifinance products."
+      leaf: product.consumer_finance
+    partnership_benefits:
+      description: "Branch and distribution partner program benefits."
+      leaf: product.partnership_benefits
+
+compliance:
+  description: "Regulatory requirements, required disclosures, eligibility rules, and legal notices."
+  subcategories:
+    eligibility_rules:
+      description: "Criteria that determine whether an applicant qualifies for a product."
+      leaf: compliance.eligibility_rules
+    required_disclosures:
+      description: "Mandatory statements that must be read to the customer before closing."
+      leaf: compliance.required_disclosures
+    data_privacy:
+      description: "PII handling, data retention, and consent notices."
+      leaf: compliance.data_privacy
+    kyc_aml:
+      description: "Know-Your-Customer and Anti-Money-Laundering procedures."
+      leaf: compliance.kyc_aml
+
+faq:
+  description: "Frequently asked questions, objection handling, and common customer concerns."
+  subcategories:
+    pricing_objections:
+      description: "Responses to cost or affordability objections."
+      leaf: faq.pricing_objections
+    coverage_questions:
+      description: "Questions about what is and is not covered by a policy."
+      leaf: faq.coverage_questions
+    claims_process:
+      description: "How to file a claim and what to expect during processing."
+      leaf: faq.claims_process
+    payment_terms:
+      description: "Premium payment schedules, grace periods, and lapse rules."
+      leaf: faq.payment_terms
+    escalation:
+      description: "When and how to escalate to a human agent or supervisor."
+      leaf: faq.escalation

@@ -1,0 +1,31 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+
+# Local tooling and virtual environments
+.kiro/
+.agents/
+.venv/
+.venv*/
+**/.venv/
+__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local-only scratch files and generated caches
+voice-agent/scratch_*.py
+knowledge-base/data/chroma_db/
+knowledge-base/retrieval_api/data/chroma_db/
+knowledge-base/data/chroma_*/
+knowledge-base/knowledge-base/
+voice-agent/test_assistant_none.py

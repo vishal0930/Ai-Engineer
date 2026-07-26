@@ -1,0 +1,41 @@
+{
+    "version": "1.0.0",
+    "use_case": "health_insurance_lead_qualification",
+    "rules": {
+        "age": {
+            "min": 18,
+            "max": 65,
+            "description": "Applicant must be between 18 and 65 years of age."
+        },
+        "budget_min_usd_monthly": 50,
+        "coverage_types_supported": [
+            "individual",
+            "family",
+            "group"
+        ],
+        "disqualifiers": [
+            "declined_in_past_12_months",
+            "non_resident"
+        ],
+        "escalation_triggers": [
+            "speak to a human",
+            "talk to a person",
+            "transfer me",
+            "supervisor",
+            "manager",
+            "representative",
+            "agent please",
+            "real person",
+            "legal action",
+            "sue",
+            "complaint",
+            "this is ridiculous",
+            "not happy"
+        ],
+        "disposition_logic": {
+            "qualified": "Age in range AND budget >= min AND coverage_type supported AND no disqualifiers",
+            "not_qualified": "Age out of range OR disqualifier present",
+            "escalate": "Escalation trigger detected OR 3+ unanswered questions OR caller requests human"
+        }
+    }
+}

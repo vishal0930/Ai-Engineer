@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Nudge Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+    header { background: #1e293b; padding: 16px 24px; border-bottom: 1px solid #334155;
+             display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 1.2rem; font-weight: 600; color: #f8fafc; }
+    #status { font-size: 0.75rem; padding: 3px 10px; border-radius: 99px;
+              background: #dc2626; color: white; }
+    #status.connected { background: #16a34a; }
+    main { padding: 24px; display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+    .panel { background: #1e293b; border-radius: 12px; border: 1px solid #334155; overflow: hidden; }
+    .panel-header { padding: 12px 16px; background: #253347; font-size: 0.8rem;
+                    font-weight: 600; color: #94a3b8; text-transform: uppercase;
+                    letter-spacing: 0.05em; }
+    #nudge-list { padding: 12px; display: flex; flex-direction: column; gap: 10px;
+                  max-height: 75vh; overflow-y: auto; }
+    .nudge-card { border-radius: 8px; padding: 12px 14px; border-left: 4px solid;
+                  animation: slideIn 0.25s ease; }
+    .nudge-card.high    { background: #450a0a; border-color: #ef4444; }
+    .nudge-card.medium  { background: #431407; border-color: #f97316; }
+    .nudge-card.low     { background: #082f49; border-color: #38bdf8; }
+    .nudge-card.expired { opacity: 0.4; }
+    .nudge-meta { font-size: 0.7rem; color: #64748b; margin-bottom: 4px;
+                  display: flex; gap: 8px; }
+    .nudge-type { background: #334155; padding: 1px 6px; border-radius: 4px; }
+    .nudge-message { font-size: 0.88rem; line-height: 1.45; }
+    .nudge-source { font-size: 0.7rem; color: #475569; margin-top: 6px;
+                    font-style: italic; white-space: nowrap; overflow: hidden;
+                    text-overflow: ellipsis; }
+    @keyframes slideIn {
+      from { transform: translateY(-8px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+    #stats { padding: 16px; font-size: 0.83rem; display: flex;
+             flex-direction: column; gap: 8px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center;
+                padding: 6px 0; border-bottom: 1px solid #1e293b; }
+    .stat-label { color: #94a3b8; }
+    .stat-value { font-weight: 600; color: #f8fafc; }
+    #transcript { padding: 12px; max-height: 40vh; overflow-y: auto;
+                  font-size: 0.78rem; line-height: 1.6; }
+    .seg-agent    { color: #93c5fd; }
+    .seg-customer { color: #86efac; }
+    #call-id-input { background: #0f172a; border: 1px solid #475569; color: #e2e8f0;
+                     padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; width: 140px; }
+    button { background: #3b82f6; color: white; border: none; padding: 5px 14px;
+             border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    button:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>⚡ Real-Time Nudge Dashboard</h1>
+  <span id="status">Disconnected</span>
+  <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+    <input id="call-id-input" placeholder="call_id filter" />
+    <button onclick="clearNudges()">Clear</button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <div class="panel">
+      <div class="panel-header">Live Nudges</div>
+      <div id="nudge-list"><p style="color:#475569;padding:12px;font-size:0.8rem;">
+        Waiting for nudges…</p></div>
+    </div>
+    <div class="panel" style="margin-top:16px;">
+      <div class="panel-header">Transcript</div>
+      <div id="transcript"><span style="color:#475569;">Connecting…</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="panel">
+      <div class="panel-header">Session Stats</div>
+      <div id="stats">
+        <div class="stat-row"><span class="stat-label">Status</span><span id="s-status" class="stat-value">—</span></div>
+        <div class="stat-row"><span class="stat-label">Nudges Emitted</span><span id="s-emitted" class="stat-value">0</span></div>
+        <div class="stat-row"><span class="stat-label">Nudges Suppressed</span><span id="s-suppressed" class="stat-value">0</span></div>
+        <div class="stat-row"><span class="stat-label">P50 Latency</span><span id="s-p50" class="stat-value">—</span></div>
+        <div class="stat-row"><span class="stat-label">P95 Latency</span><span id="s-p95" class="stat-value">—</span></div>
+        <div class="stat-row"><span class="stat-label">Compliance Gaps</span><span id="s-compliance" class="stat-value">0</span></div>
+        <div class="stat-row"><span class="stat-label">Buying Signals</span><span id="s-buying" class="stat-value">0</span></div>
+        <div class="stat-row"><span class="stat-label">Sentiment Alerts</span><span id="s-sentiment" class="stat-value">0</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">Signal Legend</div>
+      <div style="padding:12px;font-size:0.75rem;line-height:2;">
+        <div>🔴 <b>HIGH</b> — act immediately</div>
+        <div>🟡 <b>MEDIUM</b> — address soon</div>
+        <div>🔵 <b>LOW</b> — informational</div>
+        <div style="margin-top:8px;">⚠️ compliance_gap</div>
+        <div>🟢 buying_signal</div>
+        <div>🔴 sentiment_negative</div>
+        <div>💡 missed_opportunity</div>
+        <div>ℹ️ intent_shift</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const WS_URL  = `ws://${location.hostname}:${location.port || 8080}/nudges`;
+  let ws = null;
+  let counts = { compliance_gap: 0, buying_signal: 0, sentiment_negative: 0 };
+  let emitted = 0, suppressed = 0;
+
+  function connect() {
+    ws = new WebSocket(WS_URL);
+    ws.onopen = () => {
+      document.getElementById('status').textContent = 'Connected';
+      document.getElementById('status').className = 'connected';
+      document.getElementById('s-status').textContent = 'Live';
+    };
+    ws.onmessage = (evt) => {
+      const data = JSON.parse(evt.data);
+      if (data.type === 'call_summary') {
+        renderSummary(data);
+        return;
+      }
+      if (data.type === 'transcript') {
+        renderTranscript(data);
+        return;
+      }
+      renderNudge(data);
+    };
+    ws.onclose = () => {
+      document.getElementById('status').textContent = 'Disconnected';
+      document.getElementById('status').className = '';
+      document.getElementById('s-status').textContent = 'Offline';
+      setTimeout(connect, 3000);
+    };
+    ws.onerror = () => ws.close();
+  }
+
+  function renderTranscript(data) {
+    const tEl = document.getElementById('transcript');
+    if (tEl.querySelector('span') && tEl.querySelector('span').textContent === 'Connecting…') {
+      tEl.innerHTML = '';
+    }
+    const p = document.createElement('p');
+    p.className = `seg-${data.speaker}`;
+    p.style.margin = '4px 0';
+    p.innerHTML = `<b>${data.speaker === 'agent' ? 'Aria' : 'Customer'}:</b> ${data.text}`;
+    tEl.appendChild(p);
+    tEl.scrollTop = tEl.scrollHeight;
+  }
+
+  function renderNudge(nudge) {
+    const list = document.getElementById('nudge-list');
+    // Clear placeholder
+    if (list.querySelector('p')) list.innerHTML = '';
+
+    const card = document.createElement('div');
+    card.className = `nudge-card ${nudge.priority || 'low'}${nudge.expired ? ' expired' : ''}`;
+    const ts = new Date(nudge.created_at).toLocaleTimeString();
+    card.innerHTML = `
+      <div class="nudge-meta">
+        <span>${ts}</span>
+        <span class="nudge-type">${nudge.type}</span>
+        <span>conf: ${(nudge.confidence * 100).toFixed(0)}%</span>
+      </div>
+      <div class="nudge-message">${nudge.message}</div>
+      <div class="nudge-source">${nudge.source_span || ''}</div>
+    `;
+    list.prepend(card);
+
+    // Keep max 50 nudges visible
+    while (list.children.length > 50) list.removeChild(list.lastChild);
+
+    // Update stats
+    emitted++;
+    document.getElementById('s-emitted').textContent = emitted;
+    if (nudge.type in counts) {
+      counts[nudge.type]++;
+      document.getElementById('s-compliance').textContent = counts.compliance_gap;
+      document.getElementById('s-buying').textContent    = counts.buying_signal;
+      document.getElementById('s-sentiment').textContent = counts.sentiment_negative;
+    }
+  }
+
+  function renderSummary(data) {
+    document.getElementById('s-p50').textContent = data.p50_latency_ms + ' ms';
+    document.getElementById('s-p95').textContent = data.p95_latency_ms + ' ms';
+    document.getElementById('s-suppressed').textContent = data.total_nudges_suppressed || 0;
+    document.getElementById('s-status').textContent = 'Call Ended';
+  }
+
+  function clearNudges() {
+    document.getElementById('nudge-list').innerHTML =
+      '<p style="color:#475569;padding:12px;font-size:0.8rem;">Cleared.</p>';
+    emitted = 0; suppressed = 0;
+    counts = { compliance_gap: 0, buying_signal: 0, sentiment_negative: 0 };
+    ['s-emitted','s-suppressed','s-p50','s-p95','s-compliance','s-buying','s-sentiment']
+      .forEach(id => document.getElementById(id).textContent = '0');
+  }
+
+  connect();
+</script>
+</body>
+</html>

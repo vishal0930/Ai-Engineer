@@ -1,0 +1,84 @@
+{
+    "version": "1.0.0",
+    "description": "Required disclosures and compliance rules for health insurance phone sales.",
+    "required_disclosures": [
+        {
+            "id": "DISC_001",
+            "label": "exclusions_disclosure",
+            "trigger_phase": "pre_close",
+            "required_text_keywords": [
+                "not cover",
+                "exclusion",
+                "war",
+                "nuclear",
+                "self-harm"
+            ],
+            "description": "Agent must disclose policy exclusions before closing any sale."
+        },
+        {
+            "id": "DISC_002",
+            "label": "free_look_period",
+            "trigger_phase": "pre_close",
+            "required_text_keywords": [
+                "free look",
+                "14 day",
+                "cancel",
+                "penalty"
+            ],
+            "description": "Agent must mention the 14-day free-look cancellation period."
+        },
+        {
+            "id": "DISC_003",
+            "label": "call_recording_notice",
+            "trigger_phase": "call_open",
+            "required_text_keywords": [
+                "recorded",
+                "quality",
+                "monitoring"
+            ],
+            "description": "Agent must state that the call may be recorded at the start."
+        },
+        {
+            "id": "DISC_004",
+            "label": "policy_document_delivery",
+            "trigger_phase": "pre_close",
+            "required_text_keywords": [
+                "policy document",
+                "5 business days",
+                "mailed",
+                "sent to you"
+            ],
+            "description": "Agent must confirm that the policy document will be delivered within 5 business days."
+        },
+        {
+            "id": "DISC_005",
+            "label": "waiting_period_notice",
+            "trigger_phase": "eligibility_confirmed",
+            "required_text_keywords": [
+                "waiting period",
+                "12 month",
+                "pre-existing"
+            ],
+            "description": "When a pre-existing condition is mentioned, agent must disclose the 12-month waiting period."
+        }
+    ],
+    "risky_statements": [
+        {
+            "id": "RISK_001",
+            "pattern": "guarantee.*premium|premium.*won't go up|locked in rate",
+            "description": "Agent must not guarantee premium rates — flag as compliance risk."
+        },
+        {
+            "id": "RISK_002",
+            "pattern": "definitely covered|100% covered|everything is covered",
+            "description": "Absolute coverage guarantees are prohibited without policy qualification."
+        },
+        {
+            "id": "RISK_003",
+            "pattern": "best (plan|policy|insurance) (in|on) the market",
+            "description": "Superlative comparisons require substantiation — flag for review."
+        }
+    ],
+    "cooldown_seconds": 30,
+    "confidence_threshold": 0.60
+}

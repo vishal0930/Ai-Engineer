@@ -1,0 +1,35 @@
+﻿{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KnowledgeBaseRecord",
+  "description": "Schema for a single knowledge-base document record produced by the ingestion pipeline.",
+  "type": "object",
+  "required": ["id", "source", "title", "content", "language", "crawl_time", "metadata"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "enum": ["web", "pdf", "docx"] },
+    "domain": { "type": ["string", "null"] },
+    "url": { "type": ["string", "null"] },
+    "title": { "type": "string", "minLength": 1 },
+    "content": { "type": "string", "minLength": 50 },
+    "language": { "type": "string" },
+    "crawl_time": { "type": "string", "format": "date-time" },
+    "metadata": {
+      "type": "object",
+      "required": ["pipeline_version"],
+      "properties": {
+        "pipeline_version": { "type": "string" },
+        "category": { "type": "string" },
+        "normalized": { "type": "boolean" },
+        "content_hash": { "type": "string" },
+        "cleaned_at": { "type": "string" },
+        "pii_masks": { "type": "integer", "minimum": 0 },
+        "pii_redacted": { "type": "boolean" },
+        "source_format": { "type": "string" },
+        "page_count": { "type": "integer" },
+        "paragraph_count": { "type": "integer" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,2 @@
+agent: Thanks for explaining your insurance needs today.
+customer: This is ridiculous. I've been waiting two weeks, and I also have a second car to insure. But I am interested, so let's do it.
